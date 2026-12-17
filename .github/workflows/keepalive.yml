@@ -1,0 +1,21 @@
+# Garde la base Supabase éveillée : sans requête pendant plusieurs jours,
+# un projet gratuit se met en pause et le menu affiche « momentanément indisponible ».
+name: Garder la base active
+
+on:
+  schedule:
+    - cron: "17 5,17 * * *"   # deux fois par jour (UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Interroger la base comme le fait le menu
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors --max-time 30 \
+            -H "apikey: sb_publishable_AeM8uTzlhuEQwNh9citF3w_iO2ABhHQ" \
+            "https://lankibyvnoyklniqayar.supabase.co/rest/v1/languages?select=code&limit=1"
